@@ -23,10 +23,14 @@ import com.example.calculadora.ui.theme.CalculadoraTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Habilita o modo de tela cheia (estendendo o conteúdo sob as barras de sistema)
         enableEdgeToEdge()
+        // Define o conteúdo da UI usando Jetpack Compose
         setContent {
             CalculadoraTheme {
+                // Scaffold fornece uma estrutura básica de layout do Material Design
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                    // Chama a tela principal da calculadora, aplicando o preenchimento das barras de sistema
                     CalculatorScreen(modifier = Modifier.padding(innerPadding))
                 }
             }
@@ -40,9 +44,10 @@ class MainActivity : ComponentActivity() {
  */
 @Composable
 fun CalculatorScreen(modifier: Modifier = Modifier) {
-    // TO DO
-    // Definir estado que armazena a expressão matemática atual (ex: "5+2*3")
-    // Definir estado que armazena o resultado do cálculo
+    // Estado que armazena a expressão matemática atual (ex: "5+2*3")
+    var expression by remember { mutableStateOf("") }
+    // Estado que armazena o resultado do cálculo
+    var result by remember { mutableStateOf("") }
 
     Column(
         modifier = modifier
@@ -89,12 +94,62 @@ fun CalculatorScreen(modifier: Modifier = Modifier) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // TO DO:
         // --- Layout do Teclado ---
         // Lista de listas representando as linhas e colunas de botões
+        val buttons = listOf(
+            listOf("CE", "(", ")", "/"),
+            listOf("7", "8", "9", "*"),
+            listOf("4", "5", "6", "-"),
+            listOf("1", "2", "3", "+"),
+            listOf("0", ".", "=", "")
+        )
 
+        // Itera sobre as linhas de botões
+        buttons.forEach { row ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                // Itera sobre cada botão na linha
+                row.forEach { label ->
+                    if (label.isNotEmpty()) {
+                        CalculatorButton(
+                            label = label,
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                when (label) {
+                                    "CE" -> {
+                                        // Limpa a expressão e o resultado
+                                        expression = ""
+                                        result = ""
+                                    }
+                                    "=" -> {
+                                        // Tenta calcular o resultado da expressão
+                                        if (expression.isNotEmpty()) {
+                                            result = try {
+                                                val res = evaluateExpression(expression)
+                                                // Formata o resultado: remove .0 se for número inteiro
+                                                if (res % 1.0 == 0.0) res.toLong().toString() else res.toString()
+                                            } catch (e: Exception) {
+                                                "Erro" // Caso a expressão seja inválida
+                                            }
+                                        }
+                                    }
+                                    else -> {
+                                        // Adiciona o caractere digitado à expressão
+                                        expression += label
+                                    }
+                                }
+                            }
+                        )
+                    } else {
+                        // Espaçador vazio para manter o alinhamento quando não há botão
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
+                }
+            }
         }
-
+    }
 }
 
 /**
@@ -105,7 +160,7 @@ fun CalculatorScreen(modifier: Modifier = Modifier) {
 fun CalculatorButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     // Verifica se o botão é um operador ou função especial para aplicar estilo diferente
     val isOperator = label in listOf("/", "*", "-", "+", "=", "(", ")", "CE")
-    
+
     // Define a cor de fundo do botão com base na sua função
     val containerColor = if (label == "=") {
         MaterialTheme.colorScheme.primary
