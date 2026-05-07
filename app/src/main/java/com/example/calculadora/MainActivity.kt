@@ -3,6 +3,7 @@ package com.example.calculadora
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -22,6 +23,7 @@ import com.example.calculadora.ui.theme.CalculadoraTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContent {
             CalculadoraTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
@@ -92,7 +94,7 @@ fun CalculatorScreen(modifier: Modifier = Modifier) {
         // Lista de listas representando as linhas e colunas de botões
 
         }
-    }
+
 }
 
 /**
